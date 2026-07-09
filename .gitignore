@@ -1,0 +1,11 @@
+.DS_Store
+build/
+*.log
+
+# Xcode/macOS user state
+xcuserdata/
+*.xcuserstate
+
+# Local packaging artifacts
+*.zip
+*.dmg

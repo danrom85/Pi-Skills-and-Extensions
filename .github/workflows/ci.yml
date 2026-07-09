@@ -1,0 +1,18 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  codex-rate-dock:
+    runs-on: macos-14
+    defaults:
+      run:
+        working-directory: "Codex Rate Dock"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test parser
+        run: ./scripts/test-parser.sh
+      - name: Build app
+        run: ./scripts/build.sh
