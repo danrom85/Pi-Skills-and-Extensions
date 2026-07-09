@@ -154,8 +154,11 @@ class OllamaUsageApp(rumps.App):
             idx = html.find(near_label)
             if idx == -1:
                 return "unknown"
-            snippet = html[idx:idx+800]
-            m = re.search(r"Resets\s+in\s+([^<]+)", snippet)
+
+            # The reset message follows the full usage meter. It can be several
+            # thousand characters after its label when multiple model segments
+            # are present, so do not limit the search to a short HTML snippet.
+            m = re.search(r"Resets\s+in\s+([^<]+)", html[idx:])
             return m.group(1).strip() if m else "unknown"
 
         session_pct = extract_percent("Session usage")
