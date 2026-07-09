@@ -125,6 +125,17 @@
     updated.enabled = NO;
     [self.menu addItem:updated];
 
+    if (self.lastSnapshot.hourlyResetAt) {
+        NSMenuItem *hourlyReset = [[NSMenuItem alloc] initWithTitle:[self resetTitleForDate:self.lastSnapshot.hourlyResetAt label:self.lastSnapshot.hourlyWindow] action:nil keyEquivalent:@""];
+        hourlyReset.enabled = NO;
+        [self.menu addItem:hourlyReset];
+    }
+    if (self.lastSnapshot.weeklyResetAt) {
+        NSMenuItem *weeklyReset = [[NSMenuItem alloc] initWithTitle:[self resetTitleForDate:self.lastSnapshot.weeklyResetAt label:@"Weekly"] action:nil keyEquivalent:@""];
+        weeklyReset.enabled = NO;
+        [self.menu addItem:weeklyReset];
+    }
+
     [self.menu addItem:[NSMenuItem separatorItem]];
 
     NSMenuItem *refresh = [[NSMenuItem alloc] initWithTitle:@"Refresh Now" action:@selector(refresh:) keyEquivalent:@"r"];
@@ -223,6 +234,13 @@
             }
             return @"Could not read Codex usage";
     }
+}
+
+- (NSString *)resetTitleForDate:(NSDate *)date label:(NSString *)label {
+    NSDateFormatter *formatter = [[NSDateFormatter alloc] init];
+    formatter.dateStyle = NSDateFormatterMediumStyle;
+    formatter.timeStyle = NSDateFormatterShortStyle;
+    return [NSString stringWithFormat:@"%@ resets: %@", label, [formatter stringFromDate:date]];
 }
 
 - (NSString *)updatedTitle {

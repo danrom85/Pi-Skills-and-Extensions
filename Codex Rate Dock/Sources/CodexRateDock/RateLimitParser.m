@@ -5,11 +5,25 @@
 - (instancetype)initWithHourlyWindow:(NSString *)hourlyWindow
                         hourlyPercent:(NSInteger)hourlyPercent
                          weeklyPercent:(NSInteger)weeklyPercent {
+    return [self initWithHourlyWindow:hourlyWindow
+                        hourlyPercent:hourlyPercent
+                         weeklyPercent:weeklyPercent
+                        hourlyResetAt:nil
+                        weeklyResetAt:nil];
+}
+
+- (instancetype)initWithHourlyWindow:(NSString *)hourlyWindow
+                        hourlyPercent:(NSInteger)hourlyPercent
+                         weeklyPercent:(NSInteger)weeklyPercent
+                        hourlyResetAt:(NSDate *)hourlyResetAt
+                        weeklyResetAt:(NSDate *)weeklyResetAt {
     self = [super init];
     if (self) {
         _hourlyWindow = [hourlyWindow copy];
         _hourlyPercent = hourlyPercent;
         _weeklyPercent = weeklyPercent;
+        _hourlyResetAt = hourlyResetAt;
+        _weeklyResetAt = weeklyResetAt;
     }
     return self;
 }
@@ -112,10 +126,14 @@
     NSInteger secondaryUsed = [self clampedPercent:[secondary[@"usedPercent"] integerValue]];
     NSInteger windowMins = [primary[@"windowDurationMins"] integerValue];
     NSString *windowLabel = [self labelForWindowMinutes:windowMins];
+    NSDate *primaryReset = [self dateFromUnixTimestamp:primary[@"resetsAt"]];
+    NSDate *secondaryReset = [self dateFromUnixTimestamp:secondary[@"resetsAt"]];
 
     return [[CRDRateLimitSnapshot alloc] initWithHourlyWindow:windowLabel
                                                 hourlyPercent:[self clampedPercent:100 - primaryUsed]
-                                                 weeklyPercent:[self clampedPercent:100 - secondaryUsed]];
+                                                 weeklyPercent:[self clampedPercent:100 - secondaryUsed]
+                                                hourlyResetAt:primaryReset
+                                                weeklyResetAt:secondaryReset];
 }
 
 + (NSString *)normalizedText:(NSString *)text {
@@ -168,6 +186,14 @@
 
 + (NSInteger)clampedPercent:(NSInteger)value {
     return MIN(100, MAX(0, value));
+}
+
++ (nullable NSDate *)dateFromUnixTimestamp:(id)value {
+    if (![value respondsToSelector:@selector(doubleValue)]) {
+        return nil;
+    }
+    NSTimeInterval timestamp = [value doubleValue];
+    return timestamp > 0 ? [NSDate dateWithTimeIntervalSince1970:timestamp] : nil;
 }
 
 + (NSString *)labelForWindowMinutes:(NSInteger)minutes {

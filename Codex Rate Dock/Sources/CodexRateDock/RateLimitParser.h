@@ -7,10 +7,17 @@ NS_ASSUME_NONNULL_BEGIN
 @property(nonatomic, copy, readonly) NSString *hourlyWindow;
 @property(nonatomic, assign, readonly) NSInteger hourlyPercent;
 @property(nonatomic, assign, readonly) NSInteger weeklyPercent;
+@property(nonatomic, strong, nullable, readonly) NSDate *hourlyResetAt;
+@property(nonatomic, strong, nullable, readonly) NSDate *weeklyResetAt;
 
 - (instancetype)initWithHourlyWindow:(NSString *)hourlyWindow
                         hourlyPercent:(NSInteger)hourlyPercent
-                         weeklyPercent:(NSInteger)weeklyPercent NS_DESIGNATED_INITIALIZER;
+                         weeklyPercent:(NSInteger)weeklyPercent;
+- (instancetype)initWithHourlyWindow:(NSString *)hourlyWindow
+                        hourlyPercent:(NSInteger)hourlyPercent
+                         weeklyPercent:(NSInteger)weeklyPercent
+                        hourlyResetAt:(nullable NSDate *)hourlyResetAt
+                        weeklyResetAt:(nullable NSDate *)weeklyResetAt NS_DESIGNATED_INITIALIZER;
 - (instancetype)init NS_UNAVAILABLE;
 
 - (NSString *)menuBarTitle;
