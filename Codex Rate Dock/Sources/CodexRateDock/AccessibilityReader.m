@@ -23,9 +23,9 @@
 @implementation CRDAccessibilityReader
 
 - (CRDReaderResult *)read {
-    NSString *codexPath = @"/Applications/Codex.app/Contents/Resources/codex";
-    if (![[NSFileManager defaultManager] isExecutableFileAtPath:codexPath]) {
-        self.lastCollectedText = @"Codex executable not found";
+    NSString *codexPath = [self codexExecutablePath];
+    if (!codexPath) {
+        self.lastCollectedText = @"Codex executable not found. Checked /Applications/Codex.app, /Applications/ChatGPT.app, and ~/.codex/plugins/.plugin-appserver.";
         self.lastCandidateCount = 0;
         self.lastCollectedStringCount = 0;
         return [CRDReaderResult resultWithState:CRDReaderStateCodexClosed snapshot:nil];
@@ -99,6 +99,22 @@
         return [CRDReaderResult resultWithState:CRDReaderStateHidden snapshot:nil];
     }
     return [CRDReaderResult resultWithState:CRDReaderStateHidden snapshot:nil];
+}
+
+- (nullable NSString *)codexExecutablePath {
+    NSArray<NSString *> *candidates = @[
+        @"/Applications/Codex.app/Contents/Resources/codex",
+        @"/Applications/ChatGPT.app/Contents/Resources/codex",
+        [NSHomeDirectory() stringByAppendingPathComponent:@".codex/plugins/.plugin-appserver/codex"]
+    ];
+
+    NSFileManager *fileManager = [NSFileManager defaultManager];
+    for (NSString *path in candidates) {
+        if ([fileManager isExecutableFileAtPath:path]) {
+            return path;
+        }
+    }
+    return nil;
 }
 
 - (NSString *)jsonLineForObject:(id)object {

@@ -159,7 +159,24 @@
     }
 
     NSString *path = [NSHomeDirectory() stringByAppendingPathComponent:@"Library/Logs/codex-rate-dock-appserver.txt"];
-    [text writeToFile:path atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    [[self redactedDebugText:text] writeToFile:path atomically:YES encoding:NSUTF8StringEncoding error:nil];
+}
+
+- (NSString *)redactedDebugText:(NSString *)text {
+    NSMutableString *redacted = [text mutableCopy];
+    NSArray<NSString *> *patterns = @[
+        @"\\\"installationId\\\"\\s*:\\s*\\\"[^\\\"]+\\\"",
+        @"\\\"serverName\\\"\\s*:\\s*\\\"[^\\\"]+\\\"",
+        @"\\\"codexHome\\\"\\s*:\\s*\\\"[^\\\"]+\\\"",
+        @"/Users/[^/\\\"]+",
+        @"RateLimitResetCredit_[A-Za-z0-9_]+"
+    ];
+
+    for (NSString *pattern in patterns) {
+        NSRegularExpression *regex = [NSRegularExpression regularExpressionWithPattern:pattern options:0 error:nil];
+        [regex replaceMatchesInString:redacted options:0 range:NSMakeRange(0, redacted.length) withTemplate:@"[redacted]"];
+    }
+    return redacted;
 }
 
 - (void)writeStateLog {

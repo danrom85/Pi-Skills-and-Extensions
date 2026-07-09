@@ -13,7 +13,7 @@ Example menu-bar text:
 ## Requirements
 
 - macOS 14 or newer
-- OpenAI Codex installed at `/Applications/Codex.app`
+- OpenAI Codex installed either standalone at `/Applications/Codex.app` or bundled with ChatGPT at `/Applications/ChatGPT.app`
 - You must be signed in to Codex
 - Xcode Command Line Tools for building from source
 
@@ -85,8 +85,8 @@ If the app cannot refresh usage, it keeps the last known value and marks it stal
 
 If the menu says `Codex: unavailable` or `Codex: closed`:
 
-1. Confirm Codex is installed at `/Applications/Codex.app`.
-2. Open Codex and make sure you are signed in.
+1. Confirm Codex is installed, either at `/Applications/Codex.app` or through `/Applications/ChatGPT.app`.
+2. Open Codex or ChatGPT and make sure Codex is signed in.
 3. Choose **Refresh Now** from the menu.
 4. Choose **Save Debug Log** and check `~/Library/Logs/codex-rate-dock-appserver.txt`.
 
