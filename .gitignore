@@ -1,6 +1,10 @@
 .DS_Store
 build/
 *.log
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
 
 # Xcode/macOS user state
 xcuserdata/
